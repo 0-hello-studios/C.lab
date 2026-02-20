@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C.LAB — Learn C</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Syne:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+
+:root{--bg:#0c0a12;--bg2:#12101c;--bg3:#1a1728;--bg4:#221f33;--bdr:#2a2640;--g:#6366f1;--gd:#4338ca;--gg:rgba(99,102,241,.15);--y:#facc15;--yd:rgba(250,204,21,.08);--b:#38bdf8;--bd:rgba(56,189,248,.08);--r:#f87171;--p:#a78bfa;--o:#fb923c;--t1:#e8e4f0;--t2:#9e98b0;--t3:#5a5470}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Space Mono',monospace;background:var(--bg);color:var(--t1);min-height:100vh}
+body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.03) 2px,rgba(0,0,0,.03) 4px);pointer-events:none;z-index:9999}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:0 0}::-webkit-scrollbar-thumb{background:var(--bdr);border-radius:4px}
+header{padding:14px 24px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--bdr);background:var(--bg2);position:sticky;top:0;z-index:100}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-icon{width:32px;height:32px;background:var(--g);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--bg);font-family:'Syne',sans-serif}
+.logo-text{font-family:'Syne',sans-serif;font-size:18px;font-weight:800}.logo-text span{color:var(--g)}
+.hdr-r{display:flex;align-items:center;gap:16px;font-size:11px;color:var(--t2)}
+.xp{background:var(--gg);border:1px solid var(--gd);padding:3px 10px;border-radius:12px;color:var(--g);font-weight:600}
+.pbar{width:120px;height:4px;background:var(--bg3);border-radius:2px;overflow:hidden}.pbar-f{height:100%;background:var(--g);transition:width .5s;border-radius:2px}
+.app{display:grid;grid-template-columns:250px 1fr;height:calc(100vh - 53px)}
+.sb{background:var(--bg2);border-right:1px solid var(--bdr);overflow-y:auto;padding:8px 0}
+.sb-sec{padding:12px 16px 4px;font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:1.5px;color:var(--t3)}
+.sb-i{display:flex;align-items:center;gap:10px;padding:7px 16px;cursor:pointer;font-size:12px;color:var(--t2);transition:all .1s;border-left:2px solid transparent}
+.sb-i:hover{background:var(--bg4);color:var(--t1)}
+.sb-i.act{background:var(--gg);border-left-color:var(--g);color:var(--g)}
+.sb-i.done .si-n{background:var(--g);color:var(--bg)}
+.si-n{width:20px;height:20px;border-radius:5px;background:var(--bg3);border:1px solid var(--bdr);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600;flex-shrink:0}
+.main{overflow-y:auto}.lv{max-width:900px;margin:0 auto;padding:32px 40px 60px}
+.l-badge{display:inline-flex;align-items:center;gap:5px;background:var(--gg);border:1px solid var(--gd);padding:3px 10px;border-radius:14px;font-size:10px;color:var(--g);margin-bottom:12px}
+.l-title{font-family:'Syne',sans-serif;font-size:26px;font-weight:700;margin-bottom:6px}
+.l-desc{color:var(--t2);font-size:13px;line-height:1.7;margin-bottom:24px}
+.blk{background:var(--bg3);border:1px solid var(--bdr);border-radius:10px;padding:20px;margin-bottom:16px}
+.blk h3{font-family:'Syne',sans-serif;font-size:14px;font-weight:600;margin-bottom:8px}
+.blk p,.blk li{font-size:12.5px;line-height:1.7;color:var(--t2)}
+.blk code{background:var(--bg);padding:1px 6px;border-radius:3px;font-size:11.5px;color:var(--g);border:1px solid var(--bdr)}
+.cds{background:var(--bg);border:1px solid var(--bdr);border-radius:6px;padding:12px 14px;margin:10px 0;font-size:12px;line-height:1.65;white-space:pre;overflow-x:auto;color:var(--t1)}
+.tip{background:var(--yd);border:1px solid rgba(250,204,21,.15);border-radius:8px;padding:12px 16px;margin-bottom:16px;font-size:12px;color:var(--t2);line-height:1.6}.tip strong{color:var(--y)}
+.note{background:var(--bd);border:1px solid rgba(56,189,248,.15);border-radius:8px;padding:12px 16px;margin-bottom:16px;font-size:12px;color:var(--t2);line-height:1.6}.note strong{color:var(--b)}
+/* Visual demo */
+.vd{background:var(--bg3);border:1px solid var(--bdr);border-radius:10px;padding:20px;margin-bottom:16px}
+.vd h3{font-family:'Syne',sans-serif;font-size:14px;font-weight:600;margin-bottom:12px}
+.vd-ctrl{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;align-items:center}
+.vd-ctrl label{font-size:11px;color:var(--t2)}
+.vd-ctrl input,.vd-ctrl select{background:var(--bg);border:1px solid var(--bdr);color:var(--t1);padding:4px 8px;border-radius:5px;font-family:inherit;font-size:12px;outline:none}
+.vd-ctrl input[type=range]{width:120px;accent-color:var(--g)}
+.vd-ctrl input[type=number]{width:55px}
+.vd-ctrl input[type=text]{width:140px}
+.vd-ctrl button{all:unset;cursor:pointer;padding:3px 10px;border-radius:5px;font-size:11px;font-family:inherit}
+.vd-out{background:var(--bg);border:1px solid var(--bdr);border-radius:8px;padding:16px;font-size:13px;line-height:1.7;min-height:50px;transition:all .2s}
+.hl{background:var(--gg);border:1px solid var(--gd);padding:1px 4px;border-radius:3px;color:var(--g)}
+.dm{color:var(--t3)}.ac{color:var(--y)}
+.mem-boxes{display:flex;flex-wrap:wrap;gap:10px}
+.mem-box{background:var(--bg2);border:1px solid var(--bdr);border-radius:8px;padding:10px 14px;min-width:70px;text-align:center;transition:all .3s}
+.mem-box.on{border-color:var(--g);box-shadow:0 0 12px var(--gg)}
+.mb-l{font-size:9px;color:var(--t3);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+.mb-v{font-size:16px;font-weight:600;color:var(--t1)}.mb-t{font-size:9px;color:var(--t3);margin-top:2px}
+.arr-vis{display:flex;gap:2px;flex-wrap:wrap}
+.arr-c{background:var(--bg2);border:1px solid var(--bdr);border-radius:5px;padding:6px 10px;font-size:12px;text-align:center;min-width:32px;transition:all .2s;position:relative}
+.arr-c.sel{border-color:var(--g);background:var(--gg);color:var(--g)}
+.arr-c .idx{position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-size:8px;color:var(--t3)}
+/* Sandbox */
+.sbx{background:var(--bg3);border:1px solid var(--bdr);border-radius:10px;overflow:hidden;margin-bottom:16px}
+.sbx-h{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;background:var(--bg2);border-bottom:1px solid var(--bdr);font-size:11px}
+.sbx-lbl{color:var(--g);font-weight:600;display:flex;align-items:center;gap:6px}
+.sbx-lbl::before{content:'';width:7px;height:7px;background:var(--g);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.sbx-run{background:var(--g);color:var(--bg);border:none;padding:4px 12px;border-radius:5px;font-family:inherit;font-size:11px;font-weight:600;cursor:pointer}
+.sbx-run:hover{filter:brightness(1.1)}
+.sbx-body{display:grid;grid-template-columns:1fr 1fr;min-height:140px}
+.sbx-code{border-right:1px solid var(--bdr)}
+.sbx-code textarea{width:100%;height:100%;min-height:140px;background:0 0;border:none;outline:none;color:var(--t1);font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.65;padding:12px 14px;resize:vertical;tab-size:4;white-space:pre}
+.sbx-out{padding:12px 14px;font-size:12px;line-height:1.65;color:var(--t2);overflow:auto;max-height:300px}
+.sbx-out .succ{color:var(--g)}.sbx-out .err{color:var(--r)}.sbx-out .inf{color:var(--b);font-style:italic}
+.nav-row{display:flex;gap:8px;margin-top:28px}
+.nav-btn{flex:1;padding:10px;border-radius:8px;border:1px solid var(--bdr);background:var(--bg3);color:var(--t2);font-family:inherit;font-size:12px;cursor:pointer;transition:all .15s}
+.nav-btn:hover{background:var(--bg4);color:var(--t1)}
+.nav-btn.pri{background:var(--g);color:var(--bg);border-color:var(--g);font-weight:600}
+/* Tabs */
+.tabs{display:flex;gap:4px}
+.tab{all:unset;cursor:pointer;padding:6px 16px;border-radius:6px;font-family:inherit;font-size:12px;color:var(--t2);transition:all .15s}
+.tab:hover{background:var(--bg4);color:var(--t1)}
+.tab.act{background:var(--gg);color:var(--g);font-weight:600}
+#robotView{display:none}
+/* Robot Grid */
+.robot-app{display:grid;grid-template-columns:1fr 1fr;height:calc(100vh - 53px);overflow:hidden}
+.robot-left{display:flex;flex-direction:column;border-right:1px solid var(--bdr)}
+.robot-grid-wrap{flex:1;display:flex;align-items:center;justify-content:center;background:var(--bg);padding:20px;position:relative;overflow:hidden}
+.robot-grid{display:grid;gap:1px;background:var(--bdr);border:2px solid var(--bdr);border-radius:8px;overflow:hidden}
+.robot-cell{width:48px;height:48px;background:var(--bg2);display:flex;align-items:center;justify-content:center;font-size:22px;position:relative;transition:background .2s}
+.robot-cell.wall{background:#1a1a2e}
+.robot-cell.gem{background:var(--bg2)}
+.robot-cell.goal{background:rgba(34,197,94,.05)}
+.robot-cell.path{background:rgba(56,189,248,.04)}
+.robot-cell.visited{background:rgba(167,139,250,.06)}
+.robot-bot{position:absolute;font-size:28px;transition:all .25s ease;z-index:10;filter:drop-shadow(0 0 8px var(--gg))}
+.robot-info{padding:12px 20px;background:var(--bg2);border-top:1px solid var(--bdr);display:flex;justify-content:space-between;align-items:center;font-size:12px}
+.robot-level-info{display:flex;align-items:center;gap:12px}
+.robot-level-badge{background:var(--gg);border:1px solid var(--gd);padding:3px 10px;border-radius:12px;color:var(--g);font-weight:600;font-size:11px}
+.robot-objective{color:var(--t2);font-size:11px;max-width:300px}
+/* Robot editor */
+.robot-right{display:flex;flex-direction:column;background:var(--bg)}
+.robot-toolbar{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--bg2);border-bottom:1px solid var(--bdr)}
+.robot-toolbar-left{display:flex;align-items:center;gap:10px;font-size:12px}
+.robot-toolbar-left .dot{width:8px;height:8px;border-radius:50%;background:var(--g)}
+.robot-run{background:var(--g);color:var(--bg);border:none;padding:6px 16px;border-radius:6px;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px}
+.robot-run:hover{filter:brightness(1.1)}
+.robot-run:disabled{opacity:.5;cursor:not-allowed}
+.robot-speed{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--t2)}
+.robot-speed select{background:var(--bg);border:1px solid var(--bdr);color:var(--t1);padding:3px 6px;border-radius:4px;font-family:inherit;font-size:11px}
+.robot-editor{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.robot-editor textarea{flex:1;background:transparent;border:none;outline:none;color:var(--t1);font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.65;padding:16px;resize:none;tab-size:4;white-space:pre}
+.robot-console{border-top:1px solid var(--bdr);background:var(--bg2);min-height:100px;max-height:160px;overflow-y:auto;padding:10px 16px;font-size:12px;line-height:1.6;color:var(--t2)}
+.robot-console .rc-ok{color:var(--g)}.robot-console .rc-err{color:var(--r)}.robot-console .rc-info{color:var(--b)}
+.robot-levels{display:flex;gap:4px;flex-wrap:wrap}
+.robot-lvl-btn{all:unset;cursor:pointer;width:28px;height:28px;border-radius:6px;background:var(--bg3);border:1px solid var(--bdr);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:var(--t2);transition:all .15s}
+.robot-lvl-btn:hover{background:var(--bg4);color:var(--t1)}
+.robot-lvl-btn.cur{background:var(--gg);border-color:var(--gd);color:var(--g)}
+.robot-lvl-btn.beat{background:var(--g);color:var(--bg)}
+/* API ref panel */
+.robot-api{padding:12px 16px;background:var(--bg2);border-bottom:1px solid var(--bdr);font-size:11px;color:var(--t2);max-height:120px;overflow-y:auto}
+.robot-api code{background:var(--bg);padding:1px 5px;border-radius:3px;font-size:10.5px;color:var(--g);border:1px solid var(--bdr)}
+@media(max-width:768px){.app{grid-template-columns:1fr}.sb{display:none}.lv{padding:20px}.sbx-body{grid-template-columns:1fr}.sbx-out{border-top:1px solid var(--bdr)}}
+
+</style></head><body>
+<header>
+<div class="logo"><div class="logo-text" style="font-size:18px">C<span>.LAB</span></div></div>
+<div class="tabs"><button class="tab act" id="tab-learn" onclick="switchTab('learn')">📖 Learn</button><button class="tab" id="tab-robot" onclick="switchTab('robot')">🤖 Robot</button></div>
+<div class="hdr-r"><div class="pbar"><div class="pbar-f" id="pbar" style="width:0%"></div></div><span id="ptxt">0/30</span><div class="xp" id="xpb">0 XP</div></div>
+</header>
+<div id="learnView" class="app"><nav class="sb" id="sb"></nav><div class="main" id="main"></div></div>
+<div id="robotView" class="robot-app">
+<div class="robot-left">
+<div class="robot-grid-wrap"><div id="robotGrid" class="robot-grid"></div><div id="robotBot" class="robot-bot">🤖</div></div>
+<div class="robot-info">
+<div class="robot-level-info"><div class="robot-level-badge" id="rLevelBadge">Level 1</div><div class="robot-levels" id="rLevelBtns"></div></div>
+<div class="robot-objective" id="rObjective">Move the robot to the green goal.</div>
+</div>
+</div>
+<div class="robot-right">
+<div class="robot-toolbar">
+<div class="robot-toolbar-left"><span class="dot"></span><span>robot.luau</span></div>
+<div style="display:flex;gap:10px;align-items:center">
+<div class="robot-speed"><span>Speed:</span><select id="rSpeed"><option value="300">Normal</option><option value="150">Fast</option><option value="50">Turbo</option><option value="600">Slow</option></select></div>
+<button class="robot-run" id="rRunBtn" onclick="robotRun()">▶ Run</button>
+<button class="robot-run" style="background:var(--bg3);color:var(--t2);border:1px solid var(--bdr)" onclick="robotReset()">↺ Reset</button>
+</div>
+</div>
+<div class="robot-api" id="rApiRef"></div>
+<div class="robot-editor"><textarea id="rCode" spellcheck="false" placeholder="-- Write Luau to control the robot..."></textarea></div>
+<div class="robot-console" id="rConsole"><span class="rc-info">Write Luau and press Run.</span></div>
+</div>
+</div>
+<script>
+const L=[
+{t:"Hello World",c:"Basics",desc:"Every C program starts at <code>main()</code>. <code>printf()</code> prints output.",
+code:'#include <stdio.h>\n\nint main(void) {\n    printf("Hello, World!\\n");\n    printf("Score: %d\\n", 100);\n    printf("Pi: %.2f\\n", 3.14159);\n    return 0;\n}',
+extra:'<div class="tip"><strong>💡</strong> <code>#include</code> imports headers. <code>stdio.h</code> = standard input/output. <code>\\n</code> = newline.</div>'},
+
+{t:"Variables & Types",c:"Basics",desc:"C is statically typed. Declare type before use. Size matters.",
+vis:{title:"Type sizes",ctrl:'<label>Type: <select id="v_ty" onchange="uv(1)"><option>char</option><option>short</option><option>int</option><option>long</option><option>float</option><option>double</option><option>pointer</option></select></label>',
+fn:()=>{const t=E('v_ty').value;const info={char:{s:1,r:'-128 to 127',b:'byte'},short:{s:2,r:'-32768 to 32767',b:'word'},'int':{s:4,r:'-2B to 2B',b:'dword'},'long':{s:8,r:'-9.2Q to 9.2Q',b:'qword'},'float':{s:4,r:'±3.4e38 (7 digits)',b:'IEEE 754'},'double':{s:8,r:'±1.7e308 (15 digits)',b:'IEEE 754'},pointer:{s:8,r:'memory address',b:'64-bit'}};const i=info[t];return`<div class="mem-boxes"><div class="mem-box on"><div class="mb-l">Type</div><div class="mb-v">${t}</div></div><div class="mem-box on"><div class="mb-l">Size</div><div class="mb-v">${i.s} byte${i.s>1?'s':''}</div></div><div class="mem-box on"><div class="mb-l">Range</div><div class="mb-v" style="font-size:10px">${i.r}</div></div></div>`}},
+code:'#include <stdio.h>\n\nint main(void) {\n    int age = 25;\n    float height = 5.9f;\n    double pi = 3.14159265358979;\n    char grade = \'A\';\n    char name[] = "Alex";\n\n    printf("age: %d\\n", age);\n    printf("height: %.1f\\n", height);\n    printf("pi: %.6f\\n", pi);\n    printf("grade: %c\\n", grade);\n    printf("name: %s\\n", name);\n    return 0;\n}',
+extra:'<div class="blk"><h3>Format specifiers</h3><div class="cds">%d    int          %u    unsigned int\n%f    float/double %e    scientific\n%c    char         %s    string\n%p    pointer      %x    hex\n%ld   long         %zu   size_t</div></div>'},
+
+{t:"Constants & Operators",c:"Basics",desc:"<code>const</code>, <code>#define</code>, arithmetic, bitwise, and logical operators.",
+code:'#include <stdio.h>\n\n#define MAX_SIZE 100\n\nint main(void) {\n    const float PI = 3.14159f;\n\n    // Arithmetic\n    printf("%d\\n", 10 / 3);    // 3 (integer!)\n    printf("%f\\n", 10.0 / 3);  // 3.333...\n    printf("%d\\n", 10 % 3);    // 1\n\n    // Bitwise\n    printf("%d\\n", 5 & 3);     // 1 (AND)\n    printf("%d\\n", 5 | 3);     // 7 (OR)\n    printf("%d\\n", 5 ^ 3);     // 6 (XOR)\n    printf("%d\\n", 1 << 3);    // 8 (left shift)\n\n    // Logical\n    printf("%d\\n", 5 > 3 && 2 < 4);  // 1 (true)\n    return 0;\n}',
+extra:'<div class="tip"><strong>💡</strong> Integer division truncates! <code>10/3 = 3</code>. Cast to float for decimals: <code>(float)10/3</code>.</div>'},
+
+{t:"Printf & Scanf",c:"Basics",desc:"Formatted output with <code>printf</code>, input with <code>scanf</code>.",
+code:'#include <stdio.h>\n\nint main(void) {\n    // Printf formatting\n    printf("%-10s %5d\\n", "Alice", 95);\n    printf("%-10s %5d\\n", "Bob", 87);\n    printf("Hex: 0x%08X\\n", 255);\n    printf("Padded: %05d\\n", 42);\n\n    // Scanf reads input\n    // int x;\n    // scanf("%d", &x);  // note: &x (address!)\n\n    // char name[50];\n    // scanf("%49s", name);  // limit buffer!\n\n    // Safer: fgets for strings\n    // fgets(name, sizeof(name), stdin);\n\n    return 0;\n}',
+extra:'<div class="tip"><strong>💡</strong> <code>scanf</code> needs <code>&</code> (address-of) for variables. Forgetting it = undefined behavior.</div>'},
+
+{t:"If / Else",c:"Control Flow",desc:"Same as most C-family languages. Zero is false, non-zero is true.",
+vis:{title:"Watch the flow",ctrl:'<label>score=<input type="range" id="v_sc" min="0" max="100" value="85" oninput="E(\'v_sv\').textContent=this.value;uv(4)"> <span id="v_sv">85</span></label>',
+fn:()=>{const s=parseInt(E('v_sc').value);const c=[{e:'score >= 90',m:s>=90,r:'A grade'},{e:'score >= 80',m:s>=80,r:'B grade'},{e:'score >= 70',m:s>=70,r:'C grade'},{e:'else',m:true,r:'Fail'}];let f=false;return`<div style="display:flex;flex-direction:column;gap:3px">${c.map((x,i)=>{const a=!f&&x.m;if(a)f=true;const p=x.e==='else'?'} else {':(i===0?`if (${x.e}) {`:`} else if (${x.e}) {`);return`<div style="padding:6px 10px;border-radius:5px;font-size:11px;border:1px solid ${a?'var(--gd)':'var(--bdr)'};background:${a?'var(--gg)':'var(--bg2)'}"><span class="dm">${p}</span>${a?`<span style="color:var(--g);font-weight:700"> → ${x.r}</span>`:`<span class="dm"> skipped</span>`}</div>`}).join('')}</div>`}},
+code:'#include <stdio.h>\n\nint main(void) {\n    int score = 85;\n\n    if (score >= 90) {\n        printf("A\\n");\n    } else if (score >= 80) {\n        printf("B\\n");\n    } else if (score >= 70) {\n        printf("C\\n");\n    } else {\n        printf("Fail\\n");\n    }\n\n    // Ternary\n    const char *status = score >= 60 ? "pass" : "fail";\n    printf("%s\\n", status);\n    return 0;\n}'},
+
+{t:"Loops",c:"Control Flow",desc:"<code>for</code>, <code>while</code>, <code>do...while</code>. Same syntax as JS/Java.",
+vis:{title:"Loop visualizer",ctrl:'<label>for (int i = 0; i < <input type="number" id="v_rn" value="6" min="1" max="12" oninput="uv(5)" style="width:45px">; i++)</label>',
+fn:()=>{const n=Math.min(12,Math.max(1,parseInt(E('v_rn').value)||6));return`<div class="arr-vis" style="margin-bottom:8px">${Array.from({length:n},(_,i)=>`<div class="arr-c sel"><div class="idx">i=${i}</div>${i}</div>`).join('')}</div><div style="font-size:11px" class="dm">Runs ${n} times. i: 0 to ${n-1}.</div>`}},
+code:'#include <stdio.h>\n\nint main(void) {\n    // for loop\n    for (int i = 0; i < 5; i++) {\n        printf("i = %d\\n", i);\n    }\n\n    // while\n    int n = 1;\n    while (n <= 32) {\n        printf("%d ", n);\n        n *= 2;\n    }\n    printf("\\n");\n\n    // do...while (runs at least once)\n    int x = 0;\n    do {\n        printf("x = %d\\n", x);\n        x++;\n    } while (x < 3);\n    return 0;\n}'},
+
+{t:"Switch & Goto",c:"Control Flow",desc:"Multi-way branching. Don't forget <code>break</code>! Avoid <code>goto</code>.",
+code:'#include <stdio.h>\n\nint main(void) {\n    int day = 3;\n\n    switch (day) {\n        case 1: printf("Monday\\n"); break;\n        case 2: printf("Tuesday\\n"); break;\n        case 3: printf("Wednesday\\n"); break;\n        case 4: printf("Thursday\\n"); break;\n        case 5: printf("Friday\\n"); break;\n        default: printf("Weekend\\n"); break;\n    }\n\n    // Fallthrough (intentional)\n    switch (day) {\n        case 1: case 2: case 3:\n        case 4: case 5:\n            printf("Weekday\\n");\n            break;\n        default:\n            printf("Weekend\\n");\n    }\n    return 0;\n}'},
+
+{t:"Functions",c:"Functions",desc:"Declare before use. Pass by value (default). Return one value.",
+vis:{title:"Function flow",ctrl:'<label>base=<input type="number" id="v_fd" value="50" oninput="uv(7)" style="width:55px"></label> <label>armor=<input type="number" id="v_fa" value="20" oninput="uv(7)" style="width:55px"></label>',
+fn:()=>{const d=parseInt(E('v_fd').value)||0,a=parseInt(E('v_fa').value)||0,r=Math.max(1,d-a);return`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div class="mem-box"><div class="mb-l">INPUT</div><div class="mb-v">${d}, ${a}</div></div><span class="dm" style="font-size:16px">→</span><div style="background:var(--bg2);border:1px solid var(--bdr);border-radius:6px;padding:8px 12px;font-size:11px"><span class="dm">max(1, ${d}-${a}) = </span><span class="hl">${r}</span></div><span class="dm" style="font-size:16px">→</span><div class="mem-box on"><div class="mb-l">RETURN</div><div class="mb-v">${r}</div></div></div>`}},
+code:'#include <stdio.h>\n\n// Declaration (prototype)\nint calc_damage(int base, int armor);\n\n// Definition\nint calc_damage(int base, int armor) {\n    int dmg = base - armor;\n    return dmg > 0 ? dmg : 1;\n}\n\n// Void function\nvoid greet(const char *name) {\n    printf("Hello, %s!\\n", name);\n}\n\nint main(void) {\n    printf("Damage: %d\\n", calc_damage(50, 20));\n    printf("Damage: %d\\n", calc_damage(10, 50));\n    greet("Hero");\n    return 0;\n}'},
+
+{t:"Pass by Reference",c:"Functions",desc:"Use pointers to modify caller's variables.",
+code:'#include <stdio.h>\n\n// Pass by value: does NOT modify original\nvoid bad_double(int x) {\n    x *= 2;  // modifies local copy only\n}\n\n// Pass by pointer: DOES modify original\nvoid good_double(int *x) {\n    *x *= 2;  // dereference to modify\n}\n\nvoid swap(int *a, int *b) {\n    int tmp = *a;\n    *a = *b;\n    *b = tmp;\n}\n\nint main(void) {\n    int n = 5;\n    bad_double(n);\n    printf("After bad: %d\\n", n);   // still 5\n\n    good_double(&n);\n    printf("After good: %d\\n", n);  // 10\n\n    int x = 1, y = 2;\n    swap(&x, &y);\n    printf("x=%d y=%d\\n", x, y);   // x=2 y=1\n    return 0;\n}'},
+
+{t:"Arrays",c:"Data Structures",desc:"Fixed-size, contiguous memory. 0-indexed. No bounds checking!",
+vis:{title:"Array in memory",ctrl:'<label>Size: <input type="number" id="v_as" value="5" min="1" max="10" oninput="uv(9)" style="width:45px"></label>',
+fn:()=>{const n=Math.min(10,Math.max(1,parseInt(E('v_as').value)||5));return`<div class="arr-vis">${Array.from({length:n},(_,i)=>`<div class="arr-c sel"><div class="idx">[${i}]</div>${(i*10+10)}</div>`).join('')}</div><div style="margin-top:6px;font-size:10px" class="dm">int arr[${n}]; — ${n*4} bytes contiguous. No bounds checking!</div>`}},
+code:'#include <stdio.h>\n\nint main(void) {\n    int nums[5] = {10, 20, 30, 40, 50};\n    int zeros[100] = {0};  // all zeros\n\n    printf("First: %d\\n", nums[0]);\n    printf("Last: %d\\n", nums[4]);\n    printf("Size: %zu\\n", sizeof(nums) / sizeof(nums[0]));\n\n    // Iterate\n    for (int i = 0; i < 5; i++) {\n        printf("%d ", nums[i]);\n    }\n    printf("\\n");\n\n    // 2D array\n    int grid[3][3] = {\n        {1, 2, 3},\n        {4, 5, 6},\n        {7, 8, 9}\n    };\n    printf("Center: %d\\n", grid[1][1]);\n    return 0;\n}',
+extra:'<div class="tip"><strong>💡</strong> C does NOT check array bounds. Writing past the end = buffer overflow = security vulnerability.</div>'},
+
+{t:"Strings",c:"Data Structures",desc:"Null-terminated char arrays. Use <code>string.h</code> functions.",
+code:'#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    char name[] = "Hello";  // auto null-terminated\n    char buf[50];\n\n    printf("Length: %zu\\n", strlen(name));  // 5\n\n    // Copy\n    strncpy(buf, name, sizeof(buf) - 1);\n    buf[sizeof(buf) - 1] = \'\\0\';\n\n    // Concatenate\n    strncat(buf, " World", sizeof(buf) - strlen(buf) - 1);\n    printf("%s\\n", buf);\n\n    // Compare\n    if (strcmp(name, "Hello") == 0) {\n        printf("Equal!\\n");\n    }\n\n    // Find\n    char *p = strstr(buf, "World");\n    if (p) printf("Found at offset %ld\\n", p - buf);\n    return 0;\n}',
+extra:'<div class="tip"><strong>💡</strong> NEVER use <code>strcpy</code>/<code>strcat</code> — use <code>strncpy</code>/<code>strncat</code> with size limits to prevent buffer overflow.</div>'},
+
+{t:"Pointers",c:"Pointers",desc:"A pointer stores a memory address. The core of C.",
+vis:{title:"Pointer visualization",ctrl:'<label>Value: <input type="number" id="v_pv" value="42" oninput="uv(11)" style="width:55px"></label>',
+fn:()=>{const v=E('v_pv').value;const addr='0x7fff'+Math.floor(Math.random()*65536).toString(16).padStart(4,'0');return`<div class="mem-boxes"><div class="mem-box on"><div class="mb-l">int x</div><div class="mb-v">${v}</div><div class="mb-t">${addr}</div></div><span style="font-size:20px;color:var(--g)">←</span><div class="mem-box on"><div class="mb-l">int *p</div><div class="mb-v" style="font-size:10px">${addr}</div><div class="mb-t">points to x</div></div></div><div style="margin-top:6px;font-size:10px" class="dm">*p == ${v} (dereference) &nbsp;&nbsp; &x == ${addr} (address-of)</div>`}},
+code:'#include <stdio.h>\n\nint main(void) {\n    int x = 42;\n    int *p = &x;      // p points to x\n\n    printf("x  = %d\\n", x);     // 42\n    printf("&x = %p\\n", (void*)&x);  // address\n    printf("p  = %p\\n", (void*)p);   // same address\n    printf("*p = %d\\n", *p);    // 42 (dereference)\n\n    *p = 100;  // modify x through pointer\n    printf("x  = %d\\n", x);     // 100\n\n    // Pointer arithmetic\n    int arr[] = {10, 20, 30};\n    int *q = arr;       // array decays to pointer\n    printf("%d\\n", *q);       // 10\n    printf("%d\\n", *(q+1));   // 20\n    printf("%d\\n", *(q+2));   // 30\n    return 0;\n}'},
+
+{t:"Dynamic Memory",c:"Pointers",desc:"<code>malloc</code>/<code>free</code> for heap allocation. YOU manage memory.",
+code:'#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\nint main(void) {\n    // Allocate array of 10 ints\n    int *arr = malloc(10 * sizeof(int));\n    if (!arr) { return 1; }  // always check!\n\n    for (int i = 0; i < 10; i++) {\n        arr[i] = i * 10;\n    }\n    printf("arr[5] = %d\\n", arr[5]);\n\n    // Resize\n    arr = realloc(arr, 20 * sizeof(int));\n    if (!arr) { return 1; }\n\n    // Allocate zeroed memory\n    int *zeros = calloc(100, sizeof(int));\n    if (!zeros) { free(arr); return 1; }\n\n    // Always free!\n    free(arr);\n    free(zeros);\n    return 0;\n}',
+extra:'<div class="tip"><strong>💡</strong> Every <code>malloc</code> needs a <code>free</code>. Memory leaks = your program slowly eats all RAM.</div>'},
+
+{t:"Structs",c:"Data Structures",desc:"Group related data. The foundation of C data modeling.",
+vis:{title:"Struct layout",ctrl:'<label>name:<input type="text" id="v_pn" value="Hero" oninput="uv(13)" style="width:70px"></label> <label>hp:<input type="number" id="v_ph" value="100" oninput="uv(13)" style="width:55px"></label> <label>level:<input type="number" id="v_pl" value="5" oninput="uv(13)" style="width:45px"></label>',
+fn:()=>{const n=E('v_pn').value,hp=E('v_ph').value,lv=E('v_pl').value;return`<div style="border:1px solid var(--gd);border-radius:8px;padding:12px;background:var(--gg)"><div style="font-size:10px;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px" class="dm">struct Player</div><div class="mem-boxes"><div class="mem-box"><div class="mb-l">.name</div><div class="mb-v">"${H(n)}"</div></div><div class="mem-box"><div class="mb-l">.hp</div><div class="mb-v">${hp}</div></div><div class="mem-box"><div class="mb-l">.level</div><div class="mb-v">${lv}</div></div></div></div>`}},
+code:'#include <stdio.h>\n#include <string.h>\n\ntypedef struct {\n    char name[50];\n    int hp;\n    int level;\n} Player;\n\nvoid print_player(const Player *p) {\n    printf("%s (HP:%d, Lv:%d)\\n", p->name, p->hp, p->level);\n}\n\nint main(void) {\n    Player hero = {"Hero", 100, 5};\n    print_player(&hero);\n\n    hero.hp -= 30;\n    hero.level++;\n    print_player(&hero);\n\n    // Array of structs\n    Player party[3] = {\n        {"Warrior", 120, 5},\n        {"Mage", 80, 7},\n        {"Healer", 90, 6}\n    };\n    for (int i = 0; i < 3; i++) {\n        print_player(&party[i]);\n    }\n    return 0;\n}'},
+
+{t:"Enums & Unions",c:"Data Structures",desc:"Enums for named constants, unions for shared memory.",
+code:'#include <stdio.h>\n\n// Enum: named integer constants\ntypedef enum {\n    WEAPON_SWORD,   // 0\n    WEAPON_AXE,     // 1\n    WEAPON_BOW,     // 2\n    WEAPON_COUNT    // useful for iteration\n} WeaponType;\n\n// Union: shared memory (only one active)\ntypedef union {\n    int i;\n    float f;\n    char bytes[4];\n} Value;\n\nint main(void) {\n    WeaponType w = WEAPON_BOW;\n    printf("Weapon: %d\\n", w);\n\n    Value v;\n    v.f = 3.14f;\n    printf("As float: %f\\n", v.f);\n    printf("As int: %d\\n", v.i);  // reinterpret bits\n    printf("Size: %zu\\n", sizeof(Value));  // 4 (max member)\n    return 0;\n}'},
+
+{t:"Typedef & Structs",c:"Data Structures",desc:"<code>typedef</code> creates type aliases. Essential for clean APIs.",
+code:'#include <stdio.h>\n#include <stdlib.h>\n\ntypedef unsigned char u8;\ntypedef unsigned int u32;\ntypedef int (*Comparator)(const void*, const void*);\n\ntypedef struct {\n    float x, y;\n} Vec2;\n\nVec2 vec2_add(Vec2 a, Vec2 b) {\n    return (Vec2){a.x + b.x, a.y + b.y};\n}\n\nfloat vec2_mag(Vec2 v) {\n    return sqrtf(v.x * v.x + v.y * v.y);\n}\n\nint main(void) {\n    Vec2 a = {3.0f, 4.0f};\n    Vec2 b = {1.0f, 2.0f};\n    Vec2 c = vec2_add(a, b);\n    printf("(%g, %g)\\n", c.x, c.y);\n    return 0;\n}'},
+
+{t:"File I/O",c:"Systems",desc:"<code>fopen</code>/<code>fclose</code> for file operations. Always close files.",
+code:'#include <stdio.h>\n\nint main(void) {\n    // Write\n    FILE *f = fopen("data.txt", "w");\n    if (!f) { perror("fopen"); return 1; }\n    fprintf(f, "Score: %d\\n", 100);\n    fprintf(f, "Name: %s\\n", "Hero");\n    fclose(f);\n\n    // Read\n    f = fopen("data.txt", "r");\n    if (!f) { perror("fopen"); return 1; }\n    char line[256];\n    while (fgets(line, sizeof(line), f)) {\n        printf("%s", line);\n    }\n    fclose(f);\n\n    // Binary\n    // fwrite(&data, sizeof(data), 1, f);\n    // fread(&data, sizeof(data), 1, f);\n    return 0;\n}',
+extra:'<div class="tip"><strong>💡</strong> Always check <code>fopen</code> return. Always <code>fclose</code>. Use <code>perror</code> for error messages.</div>'},
+
+{t:"Preprocessor",c:"Systems",desc:"<code>#define</code>, <code>#include</code>, <code>#ifdef</code> — text substitution before compilation.",
+code:'#include <stdio.h>\n\n// Constants\n#define MAX_SIZE 1024\n#define PI 3.14159f\n\n// Macros (use carefully!)\n#define MAX(a, b) ((a) > (b) ? (a) : (b))\n#define ARRAY_LEN(arr) (sizeof(arr) / sizeof((arr)[0]))\n\n// Conditional compilation\n#ifdef DEBUG\n    #define LOG(msg) printf("[DEBUG] %s\\n", msg)\n#else\n    #define LOG(msg)\n#endif\n\n// Include guards (in .h files)\n// #ifndef MYHEADER_H\n// #define MYHEADER_H\n// ... declarations ...\n// #endif\n\nint main(void) {\n    int arr[] = {1, 2, 3, 4, 5};\n    printf("Max: %d\\n", MAX(10, 20));\n    printf("Len: %zu\\n", ARRAY_LEN(arr));\n    return 0;\n}'},
+
+{t:"Header Files",c:"Systems",desc:"Declarations in <code>.h</code>, definitions in <code>.c</code>. Separate interface from implementation.",
+code:'// === player.h ===\n#ifndef PLAYER_H\n#define PLAYER_H\n\ntypedef struct {\n    char name[50];\n    int hp;\n    int level;\n} Player;\n\nPlayer player_create(const char *name, int hp);\nvoid player_damage(Player *p, int amount);\nvoid player_print(const Player *p);\n\n#endif\n\n// === player.c ===\n// #include "player.h"\n// #include <string.h>\n// #include <stdio.h>\n//\n// Player player_create(const char *name, int hp) {\n//     Player p;\n//     strncpy(p.name, name, 49);\n//     p.hp = hp; p.level = 1;\n//     return p;\n// }\n\n// === main.c ===\n// #include "player.h"\n// int main(void) {\n//     Player p = player_create("Hero", 100);\n//     player_print(&p);\n// }'},
+
+{t:"Linked List",c:"Algorithms",desc:"Dynamic data structure. Nodes linked by pointers.",
+code:'#include <stdio.h>\n#include <stdlib.h>\n\ntypedef struct Node {\n    int data;\n    struct Node *next;\n} Node;\n\nNode *node_new(int data) {\n    Node *n = malloc(sizeof(Node));\n    if (!n) return NULL;\n    n->data = data;\n    n->next = NULL;\n    return n;\n}\n\nvoid list_push(Node **head, int data) {\n    Node *n = node_new(data);\n    n->next = *head;\n    *head = n;\n}\n\nvoid list_print(Node *head) {\n    for (Node *cur = head; cur; cur = cur->next)\n        printf("%d -> ", cur->data);\n    printf("NULL\\n");\n}\n\nvoid list_free(Node *head) {\n    while (head) {\n        Node *tmp = head;\n        head = head->next;\n        free(tmp);\n    }\n}\n\nint main(void) {\n    Node *list = NULL;\n    list_push(&list, 3);\n    list_push(&list, 2);\n    list_push(&list, 1);\n    list_print(list);\n    list_free(list);\n    return 0;\n}'},
+
+{t:"Function Pointers",c:"Algorithms",desc:"Store and pass functions. Enables callbacks and polymorphism.",
+code:'#include <stdio.h>\n#include <stdlib.h>\n\n// Function pointer type\ntypedef int (*CompareFunc)(const void*, const void*);\n\nint cmp_asc(const void *a, const void *b) {\n    return *(int*)a - *(int*)b;\n}\n\nint cmp_desc(const void *a, const void *b) {\n    return *(int*)b - *(int*)a;\n}\n\nvoid print_arr(int *arr, int n) {\n    for (int i = 0; i < n; i++)\n        printf("%d ", arr[i]);\n    printf("\\n");\n}\n\nint main(void) {\n    int nums[] = {5, 2, 8, 1, 9, 3};\n    int n = sizeof(nums) / sizeof(nums[0]);\n\n    qsort(nums, n, sizeof(int), cmp_asc);\n    print_arr(nums, n);  // 1 2 3 5 8 9\n\n    qsort(nums, n, sizeof(int), cmp_desc);\n    print_arr(nums, n);  // 9 8 5 3 2 1\n    return 0;\n}'},
+
+{t:"Error Handling",c:"Algorithms",desc:"Return codes, <code>errno</code>, and defensive programming.",
+code:'#include <stdio.h>\n#include <stdlib.h>\n#include <errno.h>\n#include <string.h>\n\ntypedef enum {\n    ERR_OK = 0,\n    ERR_NULL,\n    ERR_OVERFLOW,\n    ERR_ALLOC\n} ErrorCode;\n\nconst char *err_str(ErrorCode e) {\n    switch (e) {\n        case ERR_OK:       return "success";\n        case ERR_NULL:     return "null pointer";\n        case ERR_OVERFLOW: return "overflow";\n        case ERR_ALLOC:    return "allocation failed";\n        default:           return "unknown";\n    }\n}\n\nint main(void) {\n    // errno pattern\n    FILE *f = fopen("/nonexistent", "r");\n    if (!f) {\n        printf("Error %d: %s\\n", errno, strerror(errno));\n    }\n\n    // Return code pattern\n    ErrorCode err = ERR_OK;\n    printf("Status: %s\\n", err_str(err));\n    return 0;\n}'},
+
+{t:"Common Patterns",c:"Best Practices",desc:"Idioms and patterns used in real C codebases.",
+code:'#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\n// Pattern: flexible array member\ntypedef struct {\n    int length;\n    char data[];  // flexible array\n} Buffer;\n\nBuffer *buffer_new(const char *str) {\n    int len = strlen(str);\n    Buffer *b = malloc(sizeof(Buffer) + len + 1);\n    if (!b) return NULL;\n    b->length = len;\n    memcpy(b->data, str, len + 1);\n    return b;\n}\n\n// Pattern: cleanup on error (goto)\nint process(void) {\n    int *a = malloc(100);\n    if (!a) goto fail_a;\n    int *b = malloc(200);\n    if (!b) goto fail_b;\n\n    // use a and b...\n    free(b);\n    free(a);\n    return 0;\n\nfail_b: free(a);\nfail_a: return -1;\n}\n\nint main(void) {\n    Buffer *b = buffer_new("Hello C!");\n    if (b) {\n        printf("%s (%d chars)\\n", b->data, b->length);\n        free(b);\n    }\n    return 0;\n}',
+extra:'<div class="tip"><strong>💡</strong> <code>goto</code> for cleanup is the ONE acceptable use of goto in C. Linux kernel uses this pattern everywhere.</div>'}
+];
+
+// ═══ HELPERS ═══
+const E=id=>document.getElementById(id);
+const H=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+let ci=0,done=new Set(),xp=0;
+window._ld=["A","B","C","D"];window._dd={name:"Alex",level:10,hp:100};
+const vdFns={};
+function uv(i){const fn=vdFns[i];const el=document.getElementById('vdo_'+i);if(fn&&el)el.innerHTML=fn();}
+function LO(op){switch(op){case'push':_ld.push(String.fromCharCode(65+_ld.length));break;case'pop':if(_ld.length)_ld.pop();break;case'sort':_ld.sort();break;case'rev':_ld.reverse();break;case'rst':window._ld=["A","B","C","D"];}uv(11);}
+function DO(op){switch(op){case'set':_dd[E('v_dk').value]=isNaN(E('v_dv').value)?E('v_dv').value:Number(E('v_dv').value);break;case'del':delete _dd[E('v_dk').value];break;case'rst':window._dd={name:"Alex",level:10,hp:100};}uv(14);}
+
+// ═══ RENDER ═══
+function updH(){E('pbar').style.width=(done.size/L.length*100)+'%';E('ptxt').textContent=done.size+'/'+L.length;E('xpb').textContent=xp+' XP';}
+function rSB(){let cat='',h='';L.forEach((l,i)=>{if(l.c!==cat){cat=l.c;h+=`<div class="sb-sec">${cat}</div>`;}h+=`<div class="sb-i ${i===ci?'act':''} ${done.has(i)?'done':''}" onclick="go(${i})"><div class="si-n">${done.has(i)?'✓':(i+1)}</div><span>${l.t}</span></div>`;});E('sb').innerHTML=h;}
+function go(i){
+  ci=i;rSB();const l=L[i];
+  let h=`<div class="lv"><div class="l-badge">Lesson ${String(i+1).padStart(2,'0')}</div><h1 class="l-title">${l.t}</h1><p class="l-desc">${l.desc}</p>`;
+  // Visual demo
+  if(l.vis){vdFns[i]=l.vis.fn;h+=`<div class="vd"><h3>👁 ${l.vis.title}</h3><div class="vd-ctrl">${l.vis.ctrl}</div><div class="vd-out" id="vdo_${i}"></div></div>`;}
+  // Extra content before sandbox
+  if(l.extra) h+=l.extra;
+  // Sandbox
+  h+=`<div class="sbx"><div class="sbx-h"><div class="sbx-lbl">Interactive Sandbox</div><button class="sbx-run" onclick="run(${i})">▶ Run</button></div><div class="sbx-body"><div class="sbx-code"><textarea id="sc_${i}" spellcheck="false">${H(l.code)}</textarea></div><div class="sbx-out" id="so_${i}"><span class="inf">Press Run or Ctrl+Enter</span></div></div></div>`;
+  // Nav
+  h+=`<div class="nav-row">${i>0?`<button class="nav-btn" onclick="go(${i-1})">← Previous</button>`:'<div></div>'}${i<L.length-1?`<button class="nav-btn pri" onclick="go(${i+1})">Next →</button>`:`<button class="nav-btn pri" onclick="alert('🎉 All 40 lessons complete!')">🎉 Finish!</button>`}</div></div>`;
+  E('main').innerHTML=h;E('main').scrollTop=0;
+  // Init visual demo
+  if(l.vis)setTimeout(()=>uv(i),20);
+  // Tab support in textareas
+  const ta=E('sc_'+i);if(ta){ta.addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();const s=ta.selectionStart,end=ta.selectionEnd;ta.value=ta.value.substring(0,s)+'    '+ta.value.substring(end);ta.selectionStart=ta.selectionEnd=s+4;}if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();run(i);}if(e.key==='Enter'&&!e.ctrlKey&&!e.metaKey){e.preventDefault();const p=ta.selectionStart;const b=ta.value.substring(0,p),a=ta.value.substring(p);const cl=b.split('\n').pop();const ind=cl.match(/^\s*/)[0];const ext=cl.trim().endsWith(':')?'    ':'';ta.value=b+'\n'+ind+ext+a;ta.selectionStart=ta.selectionEnd=p+1+ind.length+ext.length;}});}
+}
+
+
+
+
+// ═══ C INTERPRETER ═══
+function run(i){const code=E('sc_'+i).value;const out=E('so_'+i);try{const r=cRun(code);out.innerHTML=r.map(l=>`<div class="${l.t==='e'?'err':'succ'}">${H(l.v)}</div>`).join('')||'<span class="inf">No output</span>';if(r.length>0&&!r.some(l=>l.t==='e')){if(!done.has(ci)){done.add(ci);xp+=25;updH();rSB();}}}catch(e){out.innerHTML=`<div class="err">Error: ${H(e.message)}</div>`;}}
+function cRun(code){
+  const O=[];
+  // Extract printf calls and simulate
+  const lines=code.split('\n');
+  for(const line of lines){
+    const l=line.trim();
+    if(l.startsWith('//')||l.startsWith('#')||l.startsWith('/*')||!l)continue;
+    const pm=l.match(/printf\s*\(\s*"([^"]*)"\s*((?:,\s*[^)]+)*)\s*\)/);
+    if(pm){
+      let fmt=pm[1],args=pm[2]?pm[2].replace(/^\s*,\s*/,'').split(/\s*,\s*/):[];
+      let ai=0;
+      let out=fmt.replace(/\\n/g,'\n').replace(/\\t/g,'\t').replace(/%%/g,'§§');
+      out=out.replace(/%-?(\d+)?\.?(\d+)?(?:l|z)?[dDiuU]/g,(_)=>{const v=args[ai++];if(!v)return'?';try{const n=Function('"use strict";return('+v+')')();return String(Math.trunc(n));}catch(e){return v.trim();}});
+      out=out.replace(/%-?(\d+)?\.?(\d+)?[fFeEgG]/g,(_,w,p)=>{const v=args[ai++];if(!v)return'?';try{const n=Function('"use strict";return('+v+')')();return p?n.toFixed(parseInt(p)):n.toFixed(6);}catch(e){return v.trim();}});
+      out=out.replace(/%[cs]/g,(_)=>{const v=args[ai++];if(!v)return'?';const t=v.trim();if(t.startsWith("'")){return t.slice(1,-1);}return t.replace(/^"/,'').replace(/"$/,'');});
+      out=out.replace(/%[pxX]/g,(_)=>{const v=args[ai++];return v?'0x'+Math.abs(parseInt(v)||0).toString(16):'?';});
+      out=out.replace(/§§/g,'%');
+      for(const ln of out.split('\n')){if(ln!=='')O.push({t:'o',v:ln});}
+    }else if(l.match(/puts\s*\(\s*"([^"]*)"\s*\)/)){
+      O.push({t:'o',v:l.match(/puts\s*\(\s*"([^"]*)"\s*\)/)[1]});
+    }
+  }
+  return O;
+}
+
+// ═══ TAB SWITCHING ═══
+function switchTab(t){
+  document.getElementById('learnView').style.display=t==='learn'?'grid':'none';
+  document.getElementById('robotView').style.display=t==='robot'?'grid':'none';
+  document.getElementById('tab-learn').classList.toggle('act',t==='learn');
+  document.getElementById('tab-robot').classList.toggle('act',t==='robot');
+  if(t==='robot'&&!window._robotInit){window._robotInit=true;initRobot();}
+}
+
+// ═══ ROBOT ENGINE ═══
+const RLEVELS=[
+  {name:"First Steps",w:6,h:6,
+   obj:"Move the robot to the 🟢 goal using <code>robot.move_right()</code> and <code>robot.move_down()</code>.",
+   hint:"# Move right 3 times, then down 3 times\nrobot.move_right()\nrobot.move_right()\nrobot.move_right()\nrobot.move_down()\nrobot.move_down()\nrobot.move_down()",
+   bot:[0,0],goal:[[3,3]],walls:[],gems:[],
+   api:["move_up(robot)","move_down(robot)","move_left(robot)","move_right(robot)"],
+   check:s=>s.goals===1},
+  {name:"Loops",w:7,h:5,
+   obj:"Use a <code>for</code> loop to move the robot 6 spaces right to reach the goal.",
+   hint:"# Use a loop instead of repeating!\nfor i in range(6):\n    robot.move_right()",
+   bot:[0,2],goal:[[6,2]],walls:[],gems:[],
+   api:["for (int i=0; i<n; i++):","robot.move_up/down/left/right()"],
+   check:s=>s.goals===1},
+  {name:"Gem Collector",w:7,h:7,
+   obj:"Collect all 💎 gems. Use <code>robot.grab()</code> when standing on a gem.",
+   hint:"# Collect gems in a line\nfor i in range(5):\n    robot.move_right()\n    robot.grab()",
+   bot:[0,3],goal:[],gems:[[1,3],[2,3],[3,3],[4,3],[5,3]],walls:[],
+   api:["grab(robot)","robot:hasGem()","robot:gemsLeft()"],
+   check:s=>s.gems>=5},
+  {name:"Walls",w:8,h:8,
+   obj:"Navigate around walls to reach the goal. Plan your path!",
+   hint:"# Go right, then navigate around the wall\nfor i in range(3):\n    robot.move_right()\nfor i in range(4):\n    robot.move_down()\nfor i in range(4):\n    robot.move_right()\nrobot.move_down()\nrobot.move_down()",
+   bot:[0,0],goal:[[7,6]],walls:[[3,0],[3,1],[3,2],[3,3],[3,4],[5,3],[5,4],[5,5],[5,6],[5,7]],gems:[],
+   api:["can_move(robot, dir)","robot:getPos()","move_right(robot)"],
+   check:s=>s.goals===1},
+  {name:"Sensing",w:8,h:6,
+   obj:"Use <code>robot.can_move()</code> to navigate a maze. Check before you move!",
+   hint:'// Wall-following algorithm\nfor (int step = 0; step < 30; step++)\n    if (can_move(robot, "right"):\n        move_right(robot)\n    } else if (can_move(robot, "down"):\n        move_down(robot)\n    elif can_move(robot, "left"):\n        move_left(robot)\n    else) {\n        robot) {moveUp()\n}',
+   bot:[0,0],goal:[[7,5]],gems:[],
+   walls:[[1,0],[1,1],[1,2],[3,2],[3,3],[3,4],[3,5],[5,0],[5,1],[5,2],[5,3],[6,3],[7,0],[7,1],[7,2],[7,3]],
+   api:['can_move(robot, "up"/"down"/"left"/"right")','if/elif/else','robot:getPos() → (x,y)'],
+   check:s=>s.goals===1},
+  {name:"Functions",w:8,h:8,
+   obj:"Define a function to collect a row of gems, then call it 3 times.",
+   hint:"def collect_row():\n    for i in range(6):\n        robot.move_right()\n        robot.grab()\n    # Go back and down\n    for i in range(6):\n        robot.move_left()\n    robot.move_down()\n\ncollect_row()\ncollect_row()\ncollect_row()",
+   bot:[0,1],goal:[],gems:[[1,1],[2,1],[3,1],[4,1],[5,1],[6,1],[1,2],[2,2],[3,2],[4,2],[5,2],[6,2],[1,3],[2,3],[3,3],[4,3],[5,3],[6,3]],walls:[],
+   api:["def my_function():","grab(robot)","Use functions to avoid repeating code"],
+   check:s=>s.gems>=18},
+  {name:"While Loop",w:8,h:8,
+   obj:"Use <code>while</code> and <code>robot.can_move()</code> to walk until you hit a wall, then turn.",
+   hint:'// Walk right until wall, then down, repeat\nwhile (can_move(robot, "right"):\n    move_right(robot)\nwhile can_move(robot, "down"):\n    robot)moveDown()',
+   bot:[0,0],goal:[[7,7]],walls:[[4,0],[4,1],[4,2],[4,3],[0,4],[1,4],[2,4],[3,4],[4,4]],gems:[],
+   api:['while condition:','can_move(robot, "dir")','Combine while + sensing'],
+   check:s=>s.goals===1},
+  {name:"Zigzag",w:10,h:8,
+   obj:"Collect ALL gems in a zigzag pattern. Use variables to track direction.",
+   hint:'going_right = true\nfor (int row = 0; row < 6; row++)\n    for (int col = 0; col < 8; col++)\n        grab(robot)\n        if (going_right:\n            if can_move(robot, "right"):\n                move_right(robot)\n        } else {\n            if can_move(robot, "left"):\n                move_left(robot)\n    robot) {moveDown()\n    going_right = not going_right\n    end\n}',
+   bot:[0,0],goal:[],gems:(()=>{const g=[];for(let y=0;y<6;y++)for(let x=0;x<9;x++)g.push([x,y]);return g;})(),walls:[],
+   api:["Variables: going_right = True","not (flip boolean)","Nested for loops"],
+   check:s=>s.gems>=40},
+  {name:"Pathfinder",w:10,h:10,
+   obj:"Navigate a complex maze to reach the goal. Use sensing + while loops.",
+   hint:'// Right-hand wall following\nfor (int step = 0; step < 80; step++)\n    if (at_goal(robot):\n        break\n    if can_move(robot, "right"):\n        move_right(robot)\n    } else if (can_move(robot, "down"):\n        move_down(robot)\n    elif can_move(robot, "up"):\n        move_up(robot)\n    elif can_move(robot, "left")) {\n        robot) {moveLeft()\n}',
+   bot:[0,0],goal:[[9,9]],gems:[],
+   walls:[[1,0],[1,1],[1,2],[3,1],[3,2],[3,3],[3,4],[5,0],[5,1],[5,2],[5,3],[5,5],[5,6],[7,2],[7,3],[7,4],[7,5],[7,6],[7,7],[2,6],[2,7],[2,8],[4,7],[4,8],[4,9],[8,8],[8,9],[6,8],[0,4],[0,5],[9,0],[9,1],[9,2],[9,3],[9,4]],
+   api:['robot.atGoal()','break','Complex navigation'],
+   check:s=>s.goals===1},
+  {name:"Boss Level",w:12,h:10,
+   obj:"Collect all 💎 gems AND reach the 🟢 goal. Use everything you've learned!",
+   hint:'// Plan your route!\n// Hint: collect gems first, then navigate to goal\nfor (int i = 0; i < 5; i++)\n    move_right(robot)\n    grab(robot)\n\nfor (int i = 0; i < 4; i++)\n    move_down(robot)\n    grab(robot)\n\nfor (int i = 0; i < 6; i++)\n    move_right(robot)\n\nwhile (not at_goal(robot):\n    if (can_move(robot, "down"):\n        move_down(robot)\n    } else if (robot) {canMove("right")) {\n        robot)moveRight()\n}\n}\n}',
+   bot:[0,0],goal:[[11,9]],
+   gems:[[1,0],[2,0],[3,0],[4,0],[5,0],[5,1],[5,2],[5,3],[5,4],[8,5],[8,6],[8,7],[8,8],[10,2],[10,3],[10,4]],
+   walls:[[6,0],[6,1],[6,2],[6,3],[6,4],[3,4],[3,5],[3,6],[3,7],[7,6],[7,7],[7,8],[9,0],[9,1],[9,2],[9,5],[9,6],[9,7],[9,8],[0,8],[1,8],[2,8],[5,8],[5,9]],
+   api:['Everything!','Functions, loops, sensing','Plan before coding'],
+   check:s=>s.goals===1&&s.gems>=10}
+];
+
+let rLevel=0,rState=null,rRunning=false,rBeaten=new Set();
+
+function initRobot(){
+  renderRobotLevels();
+  loadRobotLevel(0);
+  // Tab support
+  const ta=E('rCode');
+  ta.addEventListener('keydown',e=>{
+    if(e.key==='Tab'){e.preventDefault();const s=ta.selectionStart;ta.value=ta.value.substring(0,s)+'    '+ta.value.substring(ta.selectionEnd);ta.selectionStart=ta.selectionEnd=s+4;}
+    if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();robotRun();}
+    if(e.key==='Enter'&&!e.ctrlKey&&!e.metaKey){e.preventDefault();const p=ta.selectionStart;const b=ta.value.substring(0,p),a=ta.value.substring(p);const cl=b.split('\n').pop();const ind2=cl.match(/^\s*/)[0];const ext=cl.trim().endsWith(':')?'    ':'';ta.value=b+'\n'+ind2+ext+a;ta.selectionStart=ta.selectionEnd=p+1+ind2.length+ext.length;}
+  });
+}
+
+function renderRobotLevels(){
+  E('rLevelBtns').innerHTML=RLEVELS.map((_,i)=>
+    `<button class="robot-lvl-btn ${i===rLevel?'cur':''} ${rBeaten.has(i)?'beat':''}" onclick="loadRobotLevel(${i})">${i+1}</button>`
+  ).join('');
+}
+
+function loadRobotLevel(i){
+  rLevel=i;
+  const lv=RLEVELS[i];
+  rState={x:lv.bot[0],y:lv.bot[1],gems:0,goals:0,steps:0,collected:new Set(),dead:false};
+  E('rLevelBadge').textContent=`Level ${i+1}: ${lv.name}`;
+  E('rObjective').innerHTML=lv.obj;
+  E('rCode').value=lv.hint;
+  E('rConsole').innerHTML='<span class="rc-info">Write code and press Run. Ctrl+Enter to execute.</span>';
+  E('rApiRef').innerHTML='<strong style="color:var(--g)">API:</strong> '+lv.api.map(a=>`<code>${a}</code>`).join(' &nbsp; ');
+  renderRobotLevels();
+  renderGrid();
+}
+
+function renderGrid(){
+  const lv=RLEVELS[rLevel];
+  const g=E('robotGrid');
+  g.style.gridTemplateColumns=`repeat(${lv.w},48px)`;
+  let html='';
+  for(let y=0;y<lv.h;y++){
+    for(let x=0;x<lv.w;x++){
+      const isWall=lv.walls.some(w=>w[0]===x&&w[1]===y);
+      const isGem=lv.gems.some(gm=>gm[0]===x&&gm[1]===y)&&!rState.collected.has(`${x},${y}`);
+      const isGoal=lv.goal.some(gl=>gl[0]===x&&gl[1]===y);
+      let cls='robot-cell';
+      if(isWall)cls+=' wall';
+      else if(isGoal)cls+=' goal';
+      let content='';
+      if(isWall)content='🧱';
+      else if(isGem)content='💎';
+      else if(isGoal)content='🟢';
+      html+=`<div class="${cls}" id="rc_${x}_${y}">${content}</div>`;
+    }
+  }
+  g.innerHTML=html;
+  updateBotPos();
+}
+
+function updateBotPos(){
+  const bot=E('robotBot');
+  const cell=document.getElementById(`rc_${rState.x}_${rState.y}`);
+  if(cell){
+    const gw=E('robotGrid');
+    const gr=gw.getBoundingClientRect();
+    const cr=cell.getBoundingClientRect();
+    bot.style.left=(cr.left-gr.left+cr.width/2-16)+'px';
+    bot.style.top=(cr.top-gr.top+cr.height/2-16)+'px';
+  }
+}
+
+function rLog(msg,cls='rc-ok'){
+  const c=E('rConsole');
+  c.innerHTML+=`<div class="${cls}">${msg}</div>`;
+  c.scrollTop=c.scrollHeight;
+}
+
+async function robotRun(){
+  if(rRunning)return;
+  rRunning=true;
+  E('rRunBtn').disabled=true;
+  // Reset state but keep level
+  const lv=RLEVELS[rLevel];
+  rState={x:lv.bot[0],y:lv.bot[1],gems:0,goals:0,steps:0,collected:new Set(),dead:false};
+  renderGrid();
+  E('rConsole').innerHTML='';
+  rLog('Running...','rc-info');
+
+  const code=E('rCode').value;
+  const speed=parseInt(E('rSpeed').value);
+  const actions=[];
+
+  // Parse code using existing interpreter, but capture robot commands
+  try{
+    robotParseLua(code,actions);
+  }catch(e){
+    rLog(`Error: ${e.message}`,'rc-err');
+    rRunning=false;E('rRunBtn').disabled=false;return;
+  }
+
+  // Execute actions with animation
+  for(const act of actions){
+    if(rState.dead)break;
+    await new Promise(r=>setTimeout(r,speed));
+    executeRobotAction(act);
+    updateBotPos();
+    renderGrid();
+  }
+
+  // Check win
+  const lv2=RLEVELS[rLevel];
+  if(lv2.check(rState)){
+    rLog(`✅ Level ${rLevel+1} complete! (+50 XP)`,'rc-ok');
+    if(!rBeaten.has(rLevel)){rBeaten.add(rLevel);xp+=50;updH();}
+    renderRobotLevels();
+  }else if(!rState.dead){
+    rLog(`❌ Objective not met. Gems: ${rState.gems}, Goals reached: ${rState.goals}`,'rc-err');
+  }
+  rLog(`Steps: ${rState.steps}`,'rc-info');
+  rRunning=false;E('rRunBtn').disabled=false;
+}
+
+function robotReset(){
+  if(rRunning)return;
+  loadRobotLevel(rLevel);
+}
+
+function executeRobotAction(act){
+  const lv=RLEVELS[rLevel];
+  const isWall=(x,y)=>x<0||y<0||x>=lv.w||y>=lv.h||lv.walls.some(w=>w[0]===x&&w[1]===y);
+
+  switch(act.type){
+    case'move':{
+      let nx=rState.x,ny=rState.y;
+      if(act.dir==='up')ny--;if(act.dir==='down')ny++;if(act.dir==='left')nx--;if(act.dir==='right')nx++;
+      if(isWall(nx,ny)){rLog(`💥 Can't move ${act.dir} — wall/edge!`,'rc-err');rState.dead=true;return;}
+      rState.x=nx;rState.y=ny;rState.steps++;
+      // Check goal
+      if(lv.goal.some(g=>g[0]===nx&&g[1]===ny))rState.goals=1;
+      // Mark visited
+      const cell=document.getElementById(`rc_${nx}_${ny}`);
+      if(cell&&!cell.classList.contains('goal'))cell.classList.add('visited');
+      break;
+    }
+    case'grab':{
+      const key=`${rState.x},${rState.y}`;
+      if(lv.gems.some(g=>g[0]===rState.x&&g[1]===rState.y)&&!rState.collected.has(key)){
+        rState.collected.add(key);rState.gems++;
+        rLog(`💎 Grabbed gem! (${rState.gems} total)`);
+      }else{
+        rLog('Nothing to grab here.','rc-info');
+      }
+      break;
+    }
+    case'print':rLog(act.msg);break;
+  }
+}
+
+// Parse Python code into robot actions
+
+
+
+
+
+
+function robotParseLua(code,actions){
+  const lv=RLEVELS[rLevel];let sx=lv.bot[0],sy=lv.bot[1],sg=0,scoll=new Set();
+  const isW=(x,y)=>x<0||y<0||x>=lv.w||y>=lv.h||lv.walls.some(w=>w[0]===x&&w[1]===y);
+  const api={
+    move_up(){actions.push({type:'move',dir:'up'});sy--;},
+    move_down(){actions.push({type:'move',dir:'down'});sy++;},
+    move_left(){actions.push({type:'move',dir:'left'});sx--;},
+    move_right(){actions.push({type:'move',dir:'right'});sx++;},
+    grab(){const k=`${sx},${sy}`;if(lv.gems.some(g=>g[0]===sx&&g[1]===sy)&&!scoll.has(k)){scoll.add(k);sg++;}actions.push({type:'grab'});},
+    can_move(dir){let nx=sx,ny=sy;if(dir==='up')ny--;if(dir==='down')ny++;if(dir==='left')nx--;if(dir==='right')nx++;return!isW(nx,ny);},
+    has_gem(){return lv.gems.some(g=>g[0]===sx&&g[1]===sy)&&!scoll.has(`${sx},${sy}`);},
+    gems_left(){return lv.gems.length-scoll.size;},
+    at_goal(){return lv.goal.some(g=>g[0]===sx&&g[1]===sy);}
+  };
+  // Translate C-style calls to JS
+  let js=code.replace(/move_right\(robot\)/g,'api.move_right()')
+    .replace(/move_left\(robot\)/g,'api.move_left()')
+    .replace(/move_up\(robot\)/g,'api.move_up()')
+    .replace(/move_down\(robot\)/g,'api.move_down()')
+    .replace(/grab\(robot\)/g,'api.grab()')
+    .replace(/can_move\(robot,\s*"(\w+)"\)/g,'api.can_move("$1")')
+    .replace(/has_gem\(robot\)/g,'api.has_gem()')
+    .replace(/gems_left\(robot\)/g,'api.gems_left()')
+    .replace(/at_goal\(robot\)/g,'api.at_goal()')
+    .replace(/int\s+/g,'let ').replace(/void\s+/g,'function ')
+    .replace(/#include.*/g,'').replace(/printf\(.*/g,'');
+  try{const fn=new Function('api',`"use strict";\n${js}`);fn(api);}catch(e){throw e;}
+  if(actions.length>500)throw new Error('Too many actions');
+}
+
+// ═══ INIT ═══
+rSB();go(0);
+</script>
+</body>
+</html>
